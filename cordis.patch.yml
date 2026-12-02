@@ -1,0 +1,14 @@
+# Sample bundle patch. When this package is added to a profile's `dsh.profile.bundles`,
+# the loader applies this file automatically; the values below are the editable ones.
+# Leave `providers` empty to install the plugin inert, then pick providers/models in the
+# settings page (Settings -> Plugins -> Session turn guard).
+- insert:
+    - id: session-turn-guard
+      name: 'dsh-session-turn-guard'
+      config:
+        enabled: true
+        providers: ''
+        models: ''
+        thresholdSteps: 90
+        mode: compact-and-new-session
+        maxRotationsPerSession: 1

@@ -1,0 +1,7 @@
+node_modules/
+*.log
+*.bak
+trace.jsonl
+.DS_Store
+Thumbs.db
+tmp-*.mjs

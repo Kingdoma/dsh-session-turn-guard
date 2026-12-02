@@ -1,0 +1,68 @@
+{
+  "name": "dsh-session-turn-guard",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness plugin: summarize the session and hand off into a fresh one before a turn-limited provider caps the conversation. Ships a settings page for the watched provider/model list and the threshold.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Kingdoma",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "compaction",
+    "session",
+    "context-window",
+    "turn-limit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kingdoma/dsh-session-turn-guard.git"
+  },
+  "homepage": "https://github.com/Kingdoma/dsh-session-turn-guard#readme",
+  "bugs": {
+    "url": "https://github.com/Kingdoma/dsh-session-turn-guard/issues"
+  },
+  "scripts": {
+    "test": "node tests/config-smoke.mjs && node tests/smoke.mjs && node tests/client-smoke.mjs && node tests/cordis.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-compaction": "*",
+    "@deepseek-ai/dsh-session": "*",
+    "@deepseek-ai/schemastery": "*"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/schemastery": "^3.19.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
