@@ -1,5 +1,7 @@
 # dsh-session-turn-guard
 
+[English](./README.md) | **简体中文**
+
 给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的「会话轮次保护」插件。
 
 有些 OpenAI-Responses 网关（尤其是 Codex 风格的代理）按**每会话模型回复数**硬限流，超了直接 400：

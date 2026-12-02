@@ -1,5 +1,7 @@
 # dsh-session-turn-guard
 
+**English** | [简体中文](./README.zh.md)
+
 A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin that keeps a long
 session alive when the model provider counts **model replies per conversation** and hard-caps them.
 
