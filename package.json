@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-turn-guard",
   "version": "0.2.0",
-  "description": "DeepSeek Harness plugin: summarize the session and hand off into a fresh one before a turn-limited provider caps the conversation. Ships a settings page for the watched provider/model list and the threshold.",
+  "description": "DeepSeek Harness 会话轮次保护插件：provider 按会话回复轮数限流时，自动让模型总结当前工作、新开会话并把摘要交接过去（含设置页）。DSH plugin that summarizes the session and hands off into a fresh one before a turn cap hits.",
   "type": "module",
   "license": "MIT",
   "author": "Kingdoma",
