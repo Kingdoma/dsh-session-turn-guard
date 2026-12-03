@@ -9,7 +9,7 @@ import { apply } from '../lib/index.js'
 
 let harnessSeq = 0
 
-function makeHarness({ steps, provider = 'my-gateway', mode = 'compact-and-new-session', applyTimes = 1, dryRun = false } = {}) {
+function makeHarness({ steps, provider = 'my-gateway', mode = 'compact-and-new-session', applyTimes = 1, dryRun = false, compactReturnsNull = false, workspaceId } = {}) {
 	harnessSeq += 1
 	const oldId = `session-old-${harnessSeq}`
 	const calls = { compact: 0, create: 0, select: [], appended: [], info: [], warn: [] }
@@ -34,6 +34,7 @@ function makeHarness({ steps, provider = 'my-gateway', mode = 'compact-and-new-s
 
 	let currentSteps = steps
 	const services = {
+		...(workspaceId === undefined ? {} : { workspaceRegistry: { list: () => [{ id: workspaceId, sessionIds: [oldId] }] } }),
 		commands: { register: (definition) => { calls.command = definition; return () => {} } },
 		sessionProjections: {
 			snapshot: () => ({ values: { sessionStats: { steps: currentSteps, turns: Math.ceil(currentSteps / 2) } } }),
@@ -41,6 +42,7 @@ function makeHarness({ steps, provider = 'my-gateway', mode = 'compact-and-new-s
 		compaction: {
 			async compactNow() {
 				calls.compact += 1
+				if (compactReturnsNull) return null
 				return {
 					summary: [{ type: 'text', text: '已完成：修正 A 模块；待办：跑 B 用例。' }],
 					shadowedSeqs: [1, 2, 3],
@@ -202,6 +204,26 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 	assert.equal(h.calls.compact, 1, '/turn-guard now should compact')
 	assert.equal(h.calls.create, 1, '/turn-guard now should open a handoff session')
 	console.log('ok 8: /turn-guard status/check/now')
+}
+
+// 9) 压缩返回 null 时，交接必须带本地兜底摘要；并按旧会话的 workspace 建新会话。
+{
+	const h = makeHarness({ steps: 95, compactReturnsNull: true, workspaceId: 'workspace-42' })
+	// 先喂两条用户请求与一条助手回复，模拟旧会话的滚动缓冲
+	h.emit(h.oldSession, { type: 'user/message', surfaceOp: 'append', data: { message: { source: { kind: 'user' }, content: [{ type: 'text', text: '继续实现你 fork 上的内存策略原型' }] } } })
+	h.emit(h.oldSession, { type: 'user/message', surfaceOp: 'append', data: { message: { source: { kind: 'user' }, content: [{ type: 'text', text: '顺便把 workspace 分组也接过去' }] } } })
+	h.emit(h.oldSession, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: '接口改完、单测待跑' }] } } })
+	h.emit(h.oldSession, { type: 'turn/end', data: { turn: 60 } })
+	h.oldAgent.status = 'idle'
+	await sleep(1600)
+	assert.equal(h.calls.create, 1, 'handoff still opens a session when compaction yields nothing')
+	assert.deepEqual(h.calls.createRequest, { workspaceId: 'workspace-42', agentPreset: 'standard' }, 'the handoff joins the old workspace instead of an ungrouped cwd session')
+	const text = h.calls.appended[0].message.content[0].text
+	assert.match(text, /本地记录的兜底内容/, 'empty compaction must fall back to the local digest')
+	assert.match(text, /继续实现你 fork 上的内存策略原型/)
+	assert.match(text, /workspace 分组也接过去/)
+	assert.match(text, /接口改完、单测待跑/)
+	console.log('ok 9: empty compaction falls back to a local digest and keeps the workspace')
 }
 
 console.log('\nall smoke checks passed')

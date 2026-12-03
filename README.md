@@ -141,6 +141,13 @@ number fields.
 - **Failure containment**: every path is wrapped; a failed compaction or session creation is logged and
   traced, never thrown at the host. The plugin is a non-required loader entry, so it cannot break boot,
   and a broken browser half only costs the settings card.
+- **Never an empty handoff**: compaction can legitimately produce nothing (a provider route the token
+  meter cannot price, a surface with no compactable span). Instead of shipping an empty summary, the
+  plugin keeps a rolling buffer of the last 8 user prompts and 3 assistant snippets and hands those over,
+  and it records `compact-skip` with the reason (`no-range`, `error:<message>`) in the trace file.
+- **Same workspace**: the new session is created with the `workspaceId` of the workspace that already
+  contains the old session, so it lands in that group rather than in an ungrouped `cwd` session; the
+  agent preset is carried over as before.
 
 ## Tests
 

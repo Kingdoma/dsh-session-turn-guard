@@ -130,6 +130,11 @@ Get-Content (Join-Path $env:DSH_HOME 'dsh-session-turn-guard\trace.jsonl') -Tail
   共享守卫里，按 session id 去重。
 - **失败隔离**：所有路径都包了异常处理，压缩/建会话失败只写日志与 trace；插件是非必需 loader 条目，
   不会拖垮启动；浏览器半身挂了最多少一张卡片。
+- **交接不会空手**：压缩确实可能什么都不产出（token meter 无法计价的自定义 provider 路由、或 surface
+  里没有可压缩的跨度）。这时插件不再发空摘要，而是用自己滚动保存的「最近 8 条用户请求 + 3 条助手回复
+  片段」作为兜底，并在 trace 里记 `compact-skip` 与原因（`no-range`、`error:<message>`）。
+- **留在原 workspace**：新会话用「已包含旧会话的 workspace」的 `workspaceId` 创建，因此会落在同一个分组里，
+  而不是变成一个未分组的 `cwd` 会话；agent preset 照旧沿用。
 
 ## 测试
 
